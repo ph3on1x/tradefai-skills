@@ -9,6 +9,14 @@ The skills ship as one plugin, `tradefai`:
 |-------|----------------|
 | `trading` | Judging a setup, sizing it against its stop, managing the stop and target, and when to close |
 
+## Where the setups come from
+
+tradef.ai's screener scans US stocks after every hourly bar and publishes the setups still active, with their
+pivots, indicators and chart structures, as one free JSON document:
+[`https://tradef.ai/api/v1/agent/snapshot`](https://tradef.ai/api/v1/agent/snapshot). The skill's
+`references/operating.md` tells your agent how to read it, what a turn is, how each decision becomes broker orders,
+and which limits to agree with you first. Prices, bars and your positions come from your own broker.
+
 ## Install
 
 **Claude Code** (2.1.275 or later):
@@ -50,8 +58,8 @@ trading = SkillToolset(skills=[load_skill_from_dir("plugins/tradefai/skills/trad
 ## Versions
 
 Each release is a [GitHub release](../../releases) `trading-vX.Y.Z` ([semantic versioning](https://semver.org/));
-`plugins/tradefai/skills/trading/CHANGELOG.md` lists what every version changed. This repository is published from tradef.ai's own repository:
-issues are welcome, pull requests are not merged here.
+`plugins/tradefai/skills/trading/CHANGELOG.md` lists what every version changed. This repository is published from
+tradef.ai's own repository: issues are welcome, pull requests are not merged here.
 
 ## Not investment advice
 
