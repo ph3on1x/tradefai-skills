@@ -1,0 +1,12 @@
+{
+  "name": "tradefai-skills",
+  "interface": { "displayName": "tradef.ai skills" },
+  "plugins": [
+    {
+      "name": "tradefai",
+      "source": { "source": "local", "path": "./plugins/tradefai" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_USE" },
+      "category": "Finance"
+    }
+  ]
+}

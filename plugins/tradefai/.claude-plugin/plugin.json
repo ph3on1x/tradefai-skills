@@ -1,0 +1,9 @@
+{
+  "name": "tradefai",
+  "description": "Trade the swing setups tradef.ai publishes: judge a setup, size it against its stop, manage its stop and target, and know when to close.",
+  "author": { "name": "tradef.ai", "url": "https://tradef.ai" },
+  "homepage": "https://tradef.ai",
+  "repository": "https://github.com/ph3on1x/tradefai-skills",
+  "license": "CC-BY-ND-4.0",
+  "keywords": ["trading", "stocks", "swing-trading", "agent-skills"]
+}

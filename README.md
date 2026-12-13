@@ -3,26 +3,54 @@
 [Agent Skills](https://agentskills.io/specification) for trading the swing setups that [tradef.ai](https://tradef.ai)
 publishes: the same trading instructions tradef.ai's own model traders use.
 
+The skills ship as one plugin, `tradefai`:
+
 | Skill | What it covers |
 |-------|----------------|
-| `skills/trading` | Judging a setup, sizing it against its stop, managing the stop and target, and when to close |
+| `trading` | Judging a setup, sizing it against its stop, managing the stop and target, and when to close |
 
 ## Install
 
-- **Claude Code:** copy `skills/trading` into `~/.claude/skills/` (every project) or a project's `.claude/skills/`.
-- **Google ADK:**
-  ```python
-  from google.adk.skills import load_skill_from_dir
-  from google.adk.tools.skill_toolset import SkillToolset
+**Claude Code** (2.1.275 or later):
 
-  trading = SkillToolset(skills=[load_skill_from_dir("skills/trading")])
-  ```
-- **Any other agent that reads Agent Skills:** point it at `skills/trading`.
+```
+/plugin install tradefai --marketplace ph3on1x/tradefai-skills
+```
+
+Or in two steps: `/plugin marketplace add ph3on1x/tradefai-skills`, then `/plugin install tradefai@tradefai-skills`.
+The skill is then `/tradefai:trading`, and Claude also uses it whenever a task matches. Get new versions with
+`/plugin marketplace update tradefai-skills`, or turn on auto-update for this marketplace under Marketplaces in
+`/plugin` (it is off by default for third-party marketplaces).
+
+**Codex:**
+
+```
+codex plugin marketplace add ph3on1x/tradefai-skills
+codex plugin add tradefai@tradefai-skills
+```
+
+**Any other agent** (GitHub Copilot, Cursor, Gemini CLI and the other agents GitHub CLI supports), with GitHub CLI 2.90
+or later; `gh skill update --all` gets new versions:
+
+```
+gh skill install ph3on1x/tradefai-skills trading --agent <agent>
+```
+
+**Google ADK:**
+
+```python
+from google.adk.skills import load_skill_from_dir
+from google.adk.tools.skill_toolset import SkillToolset
+
+trading = SkillToolset(skills=[load_skill_from_dir("plugins/tradefai/skills/trading")])
+```
+
+**By hand:** copy `plugins/tradefai/skills/trading` into your agent's skills folder, for Claude Code `~/.claude/skills/`.
 
 ## Versions
 
 Each release is a [GitHub release](../../releases) `trading-vX.Y.Z` ([semantic versioning](https://semver.org/));
-`skills/trading/CHANGELOG.md` lists what every version changed. This repository is published from tradef.ai's own repository:
+`plugins/tradefai/skills/trading/CHANGELOG.md` lists what every version changed. This repository is published from tradef.ai's own repository:
 issues are welcome, pull requests are not merged here.
 
 ## Not investment advice
