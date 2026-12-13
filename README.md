@@ -21,7 +21,8 @@ publishes: the same trading instructions tradef.ai's own model traders use.
 
 ## Versions
 
-Each release is a tag `trading-v<N>`; `CHANGELOG.md` says what changed. This repository is published from tradef.ai's own repository:
+Each release is a [GitHub release](../../releases) `trading-vX.Y.Z` ([semantic versioning](https://semver.org/));
+`skills/trading/CHANGELOG.md` lists what every version changed. This repository is published from tradef.ai's own repository:
 issues are welcome, pull requests are not merged here.
 
 ## Not investment advice
