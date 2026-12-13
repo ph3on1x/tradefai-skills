@@ -19,13 +19,14 @@ and which limits to agree with you first. Prices, bars and your positions come f
 
 ## Install
 
-**Claude Code** (2.1.275 or later):
+**Claude Code:**
 
 ```
-/plugin install tradefai --marketplace ph3on1x/tradefai-skills
+claude plugin install tradefai --marketplace ph3on1x/tradefai-skills
 ```
 
-Or in two steps: `/plugin marketplace add ph3on1x/tradefai-skills`, then `/plugin install tradefai@tradefai-skills`.
+Or inside a session, in two steps: `/plugin marketplace add ph3on1x/tradefai-skills`, then
+`/plugin install tradefai@tradefai-skills`.
 The skill is then `/tradefai:trading`, and Claude also uses it whenever a task matches. Get new versions with
 `/plugin marketplace update tradefai-skills`, or turn on auto-update for this marketplace under Marketplaces in
 `/plugin` (it is off by default for third-party marketplaces).
