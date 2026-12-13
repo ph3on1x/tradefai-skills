@@ -29,3 +29,10 @@ issues are welcome, pull requests are not merged here.
 The skill describes how tradef.ai's paper-trading models trade. It is not investment advice, and nothing in it is a
 recommendation to buy or sell any security. Trading can lose money; you are responsible for every order your agent
 places. Run it on a paper account first.
+
+## License
+
+© 2026 tradef.ai. The skills are licensed under [Creative Commons Attribution-NoDerivatives 4.0 International](https://creativecommons.org/licenses/by-nd/4.0/)
+(CC BY-ND 4.0, full text in `LICENSE`): use them freely, including with your own trading account, and share them
+unchanged with credit to tradef.ai and a link to the license. You may edit a skill for your own use, but not share
+the edited version. The license grants no rights to the tradef.ai name.
