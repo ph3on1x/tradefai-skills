@@ -4,6 +4,9 @@ How an agent outside tradef.ai trades with this skill: where the setups come fro
 becomes broker orders, and the limits to agree with the account's owner first. Nothing here or in the skill is
 investment advice. Trade a paper account until its results convince the owner.
 
+If `references/` holds an add-on for the model you run on, `addon-<model>.md`, read it after SKILL.md: it adds to
+the skill, which holds wherever the add-on is silent.
+
 ## The snapshot
 
 After each hourly bar, tradef.ai's screener scans the market. Within about 45 minutes of the bar's end, the setups
