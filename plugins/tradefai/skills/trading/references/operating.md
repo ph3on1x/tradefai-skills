@@ -28,7 +28,11 @@ It answers `503` while unavailable, and it is cached for a minute, so fetch it o
   - `earnings_through`: the last date (`MM-DD`) the earnings calendar covers.
   - `unavailable`: the reason for each part that could not be used; that part is null. Treat a missing part as
     evidence you lack, neither bullish nor bearish.
-- `tickers`: every ticker with an `active` setup, each with:
+- `sectors`: the snapshot's tickers by GICS sector, one entry per sector in the order `tickers` follows: sectors by
+  name, then the tickers without one (`name` null), and by symbol within each. Each entry gives the sector's
+  `tickers`; and how many of them have an `active` `long` and `short` setup. `sectors` is null when the sector data
+  is unavailable (see `unavailable`); the tickers are then in symbol order.
+- `tickers`: every ticker with an `active` setup, grouped by sector in the order of `sectors`, each with:
   - `symbol` and `sector` (GICS).
   - `earnings`: the next report date listed (`MM-DD`), or null when the calendar lists none through
     `earnings_through`. When `earnings_through` is null the calendar is unavailable, so a null `earnings` means unknown.

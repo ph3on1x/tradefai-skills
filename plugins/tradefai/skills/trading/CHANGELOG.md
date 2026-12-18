@@ -10,6 +10,13 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [2.0.1] - 2026-12-18
+
+### Added
+
+- `references/operating.md`: the snapshot's `sectors`, its tickers by GICS sector, each sector with how many have an
+  active long and short setup; `tickers` follow the same order. The `schema` stays `2`.
+
 ## [2.0.0] - 2026-12-18
 
 ### Added
