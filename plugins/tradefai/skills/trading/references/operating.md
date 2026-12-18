@@ -18,7 +18,7 @@ GET https://tradef.ai/api/v1/agent/snapshot
 
 It answers `503` while unavailable, and it is cached for a minute, so fetch it once per turn. It holds:
 
-- `schema`: `1`. If it is anything else, stop and get the newer version of this skill.
+- `schema`: `2`. If it is anything else, stop and get the newer version of this skill.
 - `as_of`: when the bar ended, an ISO time with the New York offset. A turn acts on an `as_of` it has not seen. The
   snapshot does not change between scans.
 - `market`:
@@ -32,7 +32,7 @@ It answers `503` while unavailable, and it is cached for a minute, so fetch it o
   - `symbol` and `sector` (GICS).
   - `earnings`: the next report date listed (`MM-DD`), or null when the calendar lists none through
     `earnings_through`. When `earnings_through` is null the calendar is unavailable, so a null `earnings` means unknown.
-  - `setups`: the fields the skill's Setups section defines, plus each setup's `chart` (below).
+  - `setups`: the fields the skill's Setups section defines.
   - `pivots`: the confirmed swing pivots of about the last 30 sessions, oldest first, each `[bar opening time,
     price, level, side]`.
   - `indicators` on hourly bars at `as_of`: `atr14` (Wilder), `rsi14` (from the simple averages of the last 14 gains
@@ -41,20 +41,6 @@ It answers `503` while unavailable, and it is cached for a minute, so fetch it o
 
   An indicator is null when its history is too short. When the ticker's data lacks the `as_of` bar, every
   indicator and daily value is null and so is `pivots`; `pivots` is also null when its pivots give no sides.
-
-Each setup's `chart` holds the structures that fixed rules found through the ticker's confirmed pivots: trendlines,
-channels and triangles. They carry no trading opinion, and at most two are shown.
-- `status` is `placed`, `none` (no structure qualifies) or `unavailable`; the last two come with a `reason`.
-- Each structure has a `kind` (`trendline`, `channel`, `contracting_triangle`, `expanding_triangle`) and `lines`.
-- Each line has:
-  - `role`: `support` and `lower` lines break downwards, `resistance` and `upper` lines upwards.
-  - `level`: the level of its weakest pivot.
-  - `value_now`: its value at `as_of`. Its distance from the last price is yours to compute from your broker's
-    quote.
-  - `broken_at`: when the current break began, or null.
-  - `reactions` and `last_reaction`: how many separate times price came within a quarter of ATR14 of it, and the
-    latest.
-- `height`, on contracting triangles and channels: the width between the lines at the earliest pivot.
 
 Times other than `as_of` are New York wall time, `MM-DD HH:MM`. Hourly bars open at 09:30, 10:30 … 15:30; the last
 one is half an hour long. Prices are on each symbol's current split scale. The snapshot has no candles and no account:

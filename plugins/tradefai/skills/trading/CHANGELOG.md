@@ -10,7 +10,31 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-18
+
+### Added
+
+- Setups: `hold`, the screener's calibrated chance that the call's extreme holds, with how far it ran above the
+  outcome; `tier`; `reference`, the call bar's close; `max_target`; and `reward_risk` to `target` and to `max_target`.
+- Judging setups: the record of the live calls made from 21 October to 17 December 2026 and ended by then, by
+  `hold` and by reward to the target, each to 2 decimals as the setups give them and beside random entries with the
+  same levels, and what it can and cannot show.
+
+### Changed
+
+- Setups: `level` reads `minor` or `major` (was `L1` or `L2`), as the site names the swing; the pivot levels read L1
+  minor, L2 major, L3 larger still. `strength` states its scale and that its confirming score reads the call bar's
+  distances to `stop` and `target`.
+- Figures from the screener's earlier detector are named as such; the rate of reaching `target` and of five misses in
+  a row come from the live calls.
+- `references/operating.md`: the snapshot is `schema` `2`, for the setup fields above, and its setups carry no `chart`.
+- Setups: every call is a reversal two bars past its extreme, so at the call price usually still sits on the far side
+  of its hourly averages.
+- Wording tightened in Setups and in Stop and target; no rule changed.
+
+### Removed
+
+- `references/operating.md`: each setup's `chart`, the trendlines, channels and triangles fixed rules found.
 
 ## [1.1.0] - 2026-12-16
 
