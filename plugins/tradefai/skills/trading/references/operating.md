@@ -37,8 +37,9 @@ It answers `503` while unavailable, and it is cached for a minute, so fetch it o
   - `earnings`: the next report date listed (`MM-DD`), or null when the calendar lists none through
     `earnings_through`. When `earnings_through` is null the calendar is unavailable, so a null `earnings` means unknown.
   - `setups`: the fields the skill's Setups section defines.
-  - `pivots`: the confirmed swing pivots of about the last 30 sessions, oldest first, each `[bar opening time,
-    price, level, side]`.
+  - `pivots`: the confirmed swing pivots of the last 70 hourly bars through `as_of`, or from the first bar of the
+    earliest box among the ticker's setups when that is earlier, never more than 210 bars back; oldest first, each
+    `[bar opening time, price, level, side]`.
   - `indicators` on hourly bars at `as_of`: `atr14` (Wilder), `rsi14` (from the simple averages of the last 14 gains
     and losses), `ema20`, `ema50`.
   - `daily`: `atr14`, `ema50` and `ema200` on daily bars, as of the close of the last session before `as_of`'s.

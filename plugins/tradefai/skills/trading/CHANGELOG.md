@@ -10,6 +10,14 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [2.0.2] - 2026-12-18
+
+### Changed
+
+- `references/operating.md`: a ticker's `pivots` cover the last 70 hourly bars, or from the first bar of the earliest
+  box among its setups when that is earlier, never more than 210 bars back, instead of the last 210 bars. The `schema`
+  stays `2`.
+
 ## [2.0.1] - 2026-12-18
 
 ### Added
