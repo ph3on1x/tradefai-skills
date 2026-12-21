@@ -10,6 +10,32 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [3.0.0] - 2026-12-21
+
+### Added
+
+- Setups: `prior_swing`, the move the call expects to reverse; `confirmation_bars`, what price and the market did
+  between the extreme and the call; in `screener_forecast`, the chances of how far and how long the new swing runs,
+  and the first of the two reads of whether the extreme holds; and `as_of_now`, the setup at the last close: the bars
+  gone and left, how much of the prior swing is taken back, and the reward to risk that is left.
+- Judging setups: a setup is judged as a whole and no field decides alone; how the forecast chances compared with what
+  happened; and that a high second read and a small reward come together.
+- `references/operating.md`: how to compute `as_of_now` from your broker's bars.
+
+### Changed
+
+- Setups: full names. `level` is `swing_size`, `stop` is `stop_price`, `target` is `target_price`, `price` and `time`
+  are `swing_end_box_80pct`, and `hold` is the second read in `screener_forecast.chance_extreme_holds_pct`, in %.
+  Every bar is named by its opening: `call_bar` replaces `called_at`, and the box gives its first and last bar.
+- `references/operating.md`: the snapshot is `schema` `3`: the setup fields above, named values in `market.indexes`,
+  and `tickers_long` and `tickers_short` in `sectors`.
+
+### Removed
+
+- Setups: `strength`, `tier`, `reference`, `max_target` and `reward_risk`. The second read, the first read, the box's
+  far edge and `as_of_now` say the same.
+- Judging setups: the results by band of `hold` and of `reward_risk`: no band's mean result was clear of zero.
+
 ## [2.0.2] - 2026-12-18
 
 ### Changed
