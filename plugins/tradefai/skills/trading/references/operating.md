@@ -38,8 +38,9 @@ It answers `503` while unavailable, and it is cached for a minute, so fetch it o
   - `earnings`: the next report date listed (`MM-DD`), or null when the calendar lists none through
     `earnings_through`. When `earnings_through` is null the calendar is unavailable, so a null `earnings` means
     unknown.
-  - `setups`: the fields the skill's Setups section defines, but for `as_of_now`, `reward_to_risk_range` and the
-    price range of `confirmation_bars`, which you compute from your broker's hourly bars (see below).
+  - `setups`: the fields the skill's Setups section defines, but for `as_of_now`, `reward_to_risk_range_at_call`,
+    `reward_to_risk_range_now` and the price range of `confirmation_bars`, which you compute from your broker's hourly
+    bars (see below).
   - `pivots`: the confirmed swing pivots of the last 70 hourly bars through `as_of`, or from the first bar of the
     earliest box among the ticker's setups when that is earlier, never more than 210 bars back; oldest first, each
     `[bar opening time, price, level, side]`.
@@ -60,9 +61,10 @@ Compute a setup's `as_of_now` from the close of the `as_of` bar, `last`:
 - bars until the box ends: the hourly bars after the `as_of` bar, through `swing_end_box_80pct.last_bar`, or 0;
 - the share of the prior swing taken back, in %: `100 * (last - stop_price) / (prior_swing.start_price - stop_price)`.
 
-Compute its `reward_to_risk_range` from the close of its `call_bar`, `called`: `(level - called) / (called - stop_price)`
-at `target_price` and at the box's far edge, for a long and a short alike. It has no value unless `called` lies between
-`stop_price` and `target_price`.
+Compute its reward to risk as `(level - close) / (close - stop_price)` at `target_price` and at the box's far edge, for
+a long and a short alike: `reward_to_risk_range_at_call` with the close of its `call_bar`, `reward_to_risk_range_now` with
+`last`. An end has no value once that close is at or past its level, and the range none once it is at or through
+`stop_price`.
 
 ## A turn
 

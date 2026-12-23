@@ -10,6 +10,20 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [5.0.0] - 2026-12-23
+
+### Added
+
+- Setups: `reward_to_risk_range_now`, the reward to risk from the last close: what an entry pays now, also on a setup
+  called on an earlier bar.
+- `references/operating.md`: how to compute it.
+
+### Changed
+
+- Setups: `reward_to_risk_range` is `reward_to_risk_range_at_call`. An end is null once the call bar's close is at or
+  past its level, instead of the whole range.
+- Judging setups: decide on the range now; the one at the call shows how the setup has changed since.
+
 ## [4.0.0] - 2026-12-23
 
 ### Added
