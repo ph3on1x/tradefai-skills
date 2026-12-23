@@ -34,6 +34,9 @@ candidate for you to judge. Each bar is named by its opening:
 - `swing_end_box_80pct`: the box: where and when the new swing is expected to end if the call is right, each a range
   that held the end of about 80 % of past swings. Its far edge is the highest price for a long, the lowest for a
   short. Its last bar bounds the setup's life.
+- `reward_to_risk_range`: the reward over the risk to `stop_price`, both from the close of `call_bar`: at `target_price`
+  and at the box's far edge. It is fixed at the call; once price has moved, work out from the last close what an entry
+  can still pay. Null when that close was not between the stop and the target.
 - `screener_forecast`: the screener's chances in %, fixed at the call; null where it gave none.
   - `chance_extreme_holds_pct`: the chance that the extreme stays unbroken until the swing's next pivot on its side is
     confirmed; not the chance of reaching `target_price` first, which ran lower. The first read is made at the
@@ -41,9 +44,8 @@ candidate for you to judge. Each bar is named by its opening:
     cutoffs. The second rises as price moves away from `stop_price`, which also shrinks the reward left.
   - `if_extreme_holds`: judged at the extreme's bar, and true only if the extreme holds: the chance that the new swing
     ends at each price or beyond, and that it lasts at least so many hourly bars after the extreme.
-- `as_of_now`: the setup at the last close: hourly bars since the extreme and until the box ends; how much of the
-  prior swing price has taken back (0 at the extreme, 100 at the swing's start); and the reward to `target_price` and
-  to the box's far edge over the risk to `stop_price`, null once price is past that level or the stop.
+- `as_of_now`: the setup at the last close: hourly bars since the extreme and until the box ends, and how much of the
+  prior swing price has taken back (0 at the extreme, 100 at the swing's start).
 
 ## Pivots
 
@@ -66,6 +68,12 @@ whole account.
 
 Judge a setup as a whole: how far and how long the swing may still run, what it has already done, the reward left
 against the risk, the ticker's chart and the market. No single field is a reason to enter or to skip.
+
+Reward to risk is a range, never one number. Its low end is what a take-profit at `target_price`, the first milestone,
+pays; its high end is what the box's far edge pays, which price rarely reached. What a winning trade pays depends on
+where in the range you take the profit, and `if_extreme_holds` gives the chances of the prices between. So a small low
+end alone is no reason to skip, and a large high end alone is no reason to enter. When reward to risk is part of your
+reason, give both ends in the rationale and say where in the range you expect to exit.
 
 Figures on past calls come from the screener's earlier detector unless they name its live calls. Judge the room left
 to the box, in price and in time, not only to `target_price`. On the earlier calls, price reached the box's near edge

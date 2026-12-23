@@ -10,6 +10,20 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [4.0.0] - 2026-12-23
+
+### Added
+
+- Judging setups: reward to risk is read as a range, from the reward at `target_price` to the reward at the box's far
+  edge. A small low end alone is no reason to skip and a large high end alone no reason to enter; a rationale that
+  uses reward to risk gives both ends and where in the range the trade is expected to exit.
+
+### Changed
+
+- Setups: reward to risk is one field of the setup, `reward_to_risk_range`, measured from the close of `call_bar` and
+  fixed at the call, instead of two values in `as_of_now` measured from the last close.
+- `references/operating.md`: how to compute `reward_to_risk_range` from your broker's bars.
+
 ## [3.0.0] - 2026-12-21
 
 ### Added
