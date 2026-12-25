@@ -10,6 +10,19 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [6.0.0] - 2026-12-25
+
+### Removed
+
+- Earnings dates: the snapshot no longer carries them (`earnings`, `market.earnings_through`; its `schema` is `4`), and
+  an earnings date is no longer a reason to close. Listed dates often went missing in the last days before the report,
+  and past trades held across a report did no worse on average, though their results varied more.
+
+### Changed
+
+- Stop and target: a price that opens past the stop fills beyond it, so a trade held overnight can lose more than the
+  risk it was sized for.
+
 ## [5.0.0] - 2026-12-23
 
 ### Added

@@ -18,7 +18,7 @@ GET https://tradef.ai/api/v1/agent/snapshot
 
 It answers `503` while unavailable, and it is cached for a minute, so fetch it once per turn. It holds:
 
-- `schema`: `3`. If it is anything else, stop and get the newer version of this skill.
+- `schema`: `4`. If it is anything else, stop and get the newer version of this skill.
 - `as_of`: when the bar ended, an ISO time with the New York offset. A turn acts on an `as_of` it has not seen. The
   snapshot does not change between scans.
 - `market`:
@@ -26,7 +26,6 @@ It answers `503` while unavailable, and it is cached for a minute, so fetch it o
     `five_session_change_pct`, `vs_daily_ema50_pct` and `vs_daily_ema200_pct`. These compare the close of the `as_of`
     bar with the previous session's close, with the close five sessions earlier, and with the daily EMAs as of the
     previous session's close.
-  - `earnings_through`: the last date (`MM-DD`) the earnings calendar covers.
   - `unavailable`: the reason for each part that could not be used; that part is null. Treat a missing part as
     evidence you lack, neither bullish nor bearish.
 - `sectors`: the snapshot's tickers by GICS sector, one entry per sector in the order `tickers` follows: sectors by
@@ -35,9 +34,6 @@ It answers `503` while unavailable, and it is cached for a minute, so fetch it o
   is null when the sector data is unavailable (see `unavailable`); the tickers are then in symbol order.
 - `tickers`: every ticker with an `active` setup, grouped by sector in the order of `sectors`, each with:
   - `symbol` and `sector` (GICS).
-  - `earnings`: the next report date listed (`MM-DD`), or null when the calendar lists none through
-    `earnings_through`. When `earnings_through` is null the calendar is unavailable, so a null `earnings` means
-    unknown.
   - `setups`: the fields the skill's Setups section defines, but for `as_of_now`, `reward_to_risk_range_at_call`,
     `reward_to_risk_range_now` and the price range of `confirmation_bars`, which you compute from your broker's hourly
     bars (see below).

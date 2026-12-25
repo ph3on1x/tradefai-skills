@@ -113,14 +113,14 @@ over a third of the trades that would have won. Until the target is reached:
 
 - Do not move the stop: not to breakeven, not behind a new pivot, not because a bar, the RSI or the volume looks
   weak.
-- The distance to it is the risk you size `qty` for. If that risk is too large at any size worth trading, skip.
+- The distance to it is the risk you size `qty` for. If that risk is too large at any size worth trading, skip. A
+  price that opens past the stop fills beyond it, so a trade held overnight can lose more than that risk.
 - If the setup shows `stop_hit`, or the last close is at or through its `stop_price`, `close` while shares remain; do
   not restore a crossed stop. Otherwise, if the position's live stop differs from its setup's `stop_price`, or it has
   none, `adjust` it to that exact level; do not close for the mismatch alone.
 - Do not close on a weaker view either: a close before the target is a stop moved to the price, with the same cost.
-  Close otherwise only when an earnings date falls before you expect the trade to finish (name the date and the
-  session you exit before), or when the setup expires and your entry rationale named that expiry as your exit
-  deadline (keep the deadline in the ticker's note).
+  Close otherwise only when the setup expires and your entry rationale named that expiry as your exit deadline (keep
+  the deadline in the ticker's note).
 - A position whose `setup_id` is null keeps its live stop unchanged, and is closed when it has no live stop or the
   last close is at or through that stop.
 
@@ -132,12 +132,6 @@ target reached, judge the reaction there from the candles: take the profit, or k
 then on you may keep the stop or tighten it, raising a long's or lowering a short's, never the reverse. The entry
 price alone is no reason to put it there: leave room for the continuation you expect. A stop moved to the target once
 price touched it earned about the same as taking profit there.
-
-## Earnings
-
-An earnings date's time of day is not known: a report can move the price at that day's open or the next session's,
-and a stop does not cap that gap. On past calls, a trade held across a report lost more than 1.5 times its risk to
-the stop about one time in eight, against about one in seventy otherwise.
 
 ## Lessons from your trades
 
