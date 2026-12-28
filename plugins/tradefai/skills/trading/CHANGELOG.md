@@ -10,6 +10,16 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [8.0.1] - 2026-12-28
+
+The skill itself is unchanged.
+
+### Changed
+
+- `references/operating.md`: the public snapshot now has the setup fields of 8.0.0 (`schema` 5), and the guide says how to
+  compute the rest from a broker's bars. `sectors`, `indicators`, `pivots` per ticker and the screener's forecast are no
+  longer in it.
+
 ## [8.0.0] - 2026-12-28
 
 The setup data changes: fewer fields, each in the unit a decision needs, and the chart in numbers. In simulated trading
