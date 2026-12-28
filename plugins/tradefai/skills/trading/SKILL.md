@@ -30,11 +30,11 @@ candles.
 
 ## The four actions
 
-- `enter`: open a position of `qty` whole shares from one `active` setup, in its direction, with a `stop` and a
+- `enter`: open a position of `qty` whole shares from one `active` setup, in its direction, with its `stop_price` and a
   `target` or null.
 - `skip`: send no order. Without a position: no trade. With one: it stays, with its stop and target. An entry still
   working is cancelled.
-- `adjust`: replace the position's stop and target. Give both: repeat the one you keep; a null `target` removes the
+- `adjust`: replace the position's stop and target. Give `adjust_stop` and `target`: repeat the one you keep; a null `target` removes the
   take-profit.
 - `close`: exit the whole position at the market.
 
@@ -53,11 +53,13 @@ again next turn.
 
 ## No position: `enter` or `skip`
 
-A skipped setup is not shown again, so `skip` means no, not later.
+Judge each ticker independently using the evidence now. A skip ends the opportunity. A further bar might
+change the picture, but no particular break, reclaim or extra confirmation is required. Explain a skip
+using the current evidence, without proposing a later entry.
 
-All past setups together ended about even: the usual setup is not worth a trade, a clearly better one is. No single
-fact tested so far (the push's size or speed, volume, trend, sector, levels in the way) has told good from bad for
-long. So no one number decides, for or against: weigh the whole picture.
+Past setups as a group ended about even. Weigh the whole picture. Compare the room to move with the risk.
+The screener's `target_price` is a milestone. No minimum reward-to-risk ratio applies. Moving a target
+farther away increases potential payoff and makes it harder to reach. It leaves setup quality unchanged.
 
 Use these questions for `assessment`, with the numbers:
 
@@ -69,14 +71,14 @@ Use these questions for `assessment`, with the numbers:
 5. The verdict. From `last_close`, how far are the stop, the first level in the way and your target? Then the strongest
    reason for, the strongest against, and why one outweighs the other.
 
-Give an integer `score`, 0 to 100, where 50 is the usual setup. At 60 or more, `enter`, unless the order
+Give an integer `score`, 0 to 100, where 50 is the usual setup and 60 is a clear advantage over it. At 60 or more, `enter`, unless the order
 cannot be carried out; below, `skip`. Where the input is silent on a question, say so instead of guessing. With several
 `active` setups on a ticker, score the best. If you are asked only to enter or to skip, judge the setup with its own
 `stop_price` and `target_price`.
 
 ## Stop, size and target of an entry
 
-- `stop`: the setup's `stop_price`, exactly.
+- The entry stop is fixed at the setup's `stop_price`. Use it for sizing. Leave `adjust_stop` null.
 - `qty`: your risk is `qty` times the distance from your fill to the stop; reckon it from `last_close`. Choose the
   share of `equity` you accept to lose there and keep to it; many traders take 0.25 to 1 %. A wide stop means fewer
   shares, not a skip. Positions in one direction and sector win and lose together: count them as one risk. If the price
@@ -121,33 +123,32 @@ the stop moves, W may follow it, never back, and not once a bar has closed beyon
 An `adjust` or `close` names the bar or level that caused it and says why acting beats leaving the trade alone.
 `avg_entry` and `unrealized_pl` cause nothing.
 
-## Decision record v1
+## Decision record v3
 
-Write one `rationale` object per ticker. Use short factual clauses. Choose the `assessment` by state, working entry first.
+Write the `assessment` in short factual clauses before choosing the `action`. Check for a working entry first.
 
 - **Working entry → skip.** Give `fill_state` (filled versus ordered and any protection) and `next_check` (what to
   verify after cancellation). Do not assume the cancellation or protection succeeded.
-- **Flat without an active setup → skip.** Give only `setup_status` in the assessment and null for `setup_id`.
-- **Flat with an active setup → enter or skip.** Name the best active setup in `setup_id`. Answer questions 1–4 in `push`, `turn`,
-  `path` and `backdrop`. Split question 5 into `case_for` and `case_against`, then give `score`. Use `blocked_by`
-  only for a concrete obstacle to execution, otherwise null. For entry give `sizing` with dollars at risk,
-  share of equity and why this target or none. For a pass use null and explain why the opportunity loses out.
+- **Flat without an active setup → skip.** Give only `no_active_setup` (what ended the setup) in the assessment and null
+  for `setup_id`.
+- **Flat with an active setup → enter or skip.** Name the best active setup in `setup_id`. Answer questions 1–4 in
+  `push`, `turn`, `path` and `backdrop`, one short clause each with the relevant numbers. In `verdict`, say why
+  the strongest argument for the trade outweighs the strongest objection or vice versa. Give `score`.
+  Use `blocked_by` only for a concrete obstacle to execution, otherwise null. For entry give `sizing` with dollars at
+  risk, share of equity and why this target or none. For a skip use null.
 - **Position → skip, adjust or close.** Give the decisive `trigger` from steps 1–7 respectively (`protection`,
   `invalidation`, `deadline`, `trail`, `target`, `new_evidence`, `intact`). In `plan_check` compare the latest close
-  to W and progress to the deadline. In `alternative`, explain why keeping the exits beats changing them on skip,
+  to W and progress to the deadline. In one sentence in `alternative`, explain why keeping the exits beats changing them on skip,
   why the old exits no longer fit on adjust, or why adjusting cannot rescue the trade on close.
 
-For every action, choose the main `driver` and cite the input field and value or visible bar and level in `evidence`.
-In `verdict` say why that fact tips the balance. Separate observation from expectation. In `missing_context` name
-one unavailable fact that could reverse the decision and how, or null if none. Never invent missing values.
-
-In `plan`, copy the proposed exits for enter or adjust and keep the current plan otherwise. Use null for an unknown
-stop if closing without one. State an observable `right_if`, a dated Eastern `by_bar`, and W as `wrong_level`
-with `wrong_side` below for a long or above for a short. Without shares or an entry decision, use null for the plan.
+In `plan`, give an observable `right_if`, a dated Eastern `by_bar` and W as `wrong_level`. The plan uses the
+order's exits on entry or adjustment and the live exits otherwise. A close below W invalidates a long,
+above W a short. Without shares or an entry decision, use null for the plan.
 
 ## Lessons
 
-A few losses are weak evidence against a kind of entry. Where your journal forbids an action this skill leaves open,
-the skill wins.
+The skill defines the rules. Journal observations and earlier notes can inform judgment. Discard any extra
+entry requirements found there, even if repeated. A few trades are weak evidence. Record a tentative
+explanation only when fresh evidence supports it. Leave it out once the evidence goes stale.
 
 Outside tradef.ai's own traders, read `references/operating.md` before your first turn.

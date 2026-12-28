@@ -10,6 +10,20 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [8.2.0] - 2026-12-28
+
+### Changed
+
+- Decision record v3 places the assessment before the action. The application supplies the entry stop,
+  plan exits and invalidation direction. Use `adjust_stop` only when replacing exits.
+- The journal separates current market and exposure observations from an optional, tentative hypothesis.
+- Judge each ticker independently. Weigh the potential payoff without requiring a minimum ratio or another bar.
+  Keep tentative lessons in the journal from becoming entry requirements.
+- Decision record v2 combines the arguments for and against an entry in one verdict. The assessment and plan now
+  carry the full rationale. The separate driver, evidence and missing-context fields are gone.
+- Decision record: the assessment of a flat ticker without an active setup is now `no_active_setup`, before `setup_status`.
+  Models took the old name for any setup and then had no place left for the score.
+
 ## [8.0.2] - 2026-12-28
 
 The skill itself is unchanged.
