@@ -18,42 +18,40 @@ GET https://tradef.ai/api/v1/agent/snapshot
 
 It answers `503` while unavailable, and it is cached for a minute, so fetch it once per turn. It holds:
 
-- `schema`: `5`. If it is anything else, stop and get the newer version of this skill.
+- `schema`: `6`. If it is anything else, stop and get the newer version of this skill.
 - `as_of`: when the bar ended, an ISO time with the New York offset. A turn acts on an `as_of` it has not seen. The
   snapshot does not change between scans.
-- `market`: `sp500` and `average_stock` (the S&P 500 with every stock at equal weight), each with `day_change_pct` and
-  `five_session_change_pct`: the close of the `as_of` bar against the previous session's close and the close five
-  sessions earlier. An index that could not be read is missing: evidence you lack, neither bullish nor bearish.
-- `tickers`: every ticker with an `active` setup, each with:
-  - `symbol` and `sector` (GICS).
-  - `daily`, as of the close of the last session before `as_of`'s: `atr14`, the average daily range of 14 sessions
-    (Wilder), and the exponential averages `average_50_sessions` and `average_200_sessions`.
-  - `setups`: the fields the skill's Setups section defines, and:
-    - `bars_until_box_ends`: the hourly bars left until the box's last bar.
-    - `swing_before_daily_atr` and `swing_before_bars`: the size, in daily ranges, and the length, in hourly bars, of
-      the move the setup expects to reverse.
-    - `own_swing_before_pct`: that move in %, less the S&P 500's over the same bars, counted in the direction of the
-      move: below 0 when the market moved more.
-    - `chart`: `volume_vs_normal_at_extreme`, the volume of the extreme's bar against the mean of the same hour over the
-      20 sessions before (1 is normal), and `last_pivots`, the latest confirmed pivots.
+- `market`: the S&P 500 (`sp500`) and its average stock (`average_stock`). One that could not be read is missing: evidence
+  you lack, neither bullish nor bearish.
+- `tickers`: every ticker with an `active` setup: its `symbol`, `sector` (GICS) and `last_close`, the close of the `as_of`
+  bar, its `daily`, and its `setups`, with the fields the skill's Setups section defines and a `chart` each.
 
-A value is null when its history is too short, and when the ticker's data lacks the `as_of` bar.
+This is what tradef.ai's own traders read, field for field, without an account. The fields the skill does not define:
+
+- `market`: how the S&P 500 and its average stock moved today and over 5 sessions, in %. Above 0 the market rose: that is with a long and against a short.
+- `daily_atr_pct`: the average daily range of the last 14 days, in % of the price; it turns daily ranges into %. Usually 1.9 to 3.2.
+- `price_vs_50_day_average_daily_atr`: how many daily ranges the price is above (+) or below (-) its 50-day average. Usually -1.3 to 2.0.
+- `bars_until_box_ends`: the hourly bars left until the box's last bar. Usually 19 to 44.
+- `swing_before_daily_atr`, `swing_before_bars`: the size, in daily ranges, and the length, in hourly bars, of the move that the setup expects to
+  reverse. Usually 1.2 to 2.7 and 7 to 24.
+- `own_swing_before_pct`: that move in %, less the S&P 500's over the same bars: the part the market did not make; its sector
+  may still have made it. Counted in the direction of that move, up or down: below 0 when the market moved more. Usually 2.4 to 6.6.
+- While a setup is `active`, a long's stop lies below the last close and its target above it; a short's stop above,
+  its target below. A short gains when price falls.
+- `stop_distance_daily_atr`: from the last close to the stop, in daily ranges: the risk. Usually 0.57 to 0.93.
+- `daily`, for question 4: the last ten sessions and today so far, one row each, `volume_vs_20_sessions` 1 = normal, null today; `change_pct`: how far the
+  price has come since the close 5, 20 and 60 sessions ago; the highs, lows and averages of the longer run, and `place_in_6_month_range_pct`: 0 at the
+  low of six months, 100 at the high.
+- `chart`, the hourly chart in numbers. For question 2: `last_bars`, the last eight hourly candles, `volume_vs_normal` 1 = normal for that hour, and
+  `volume_vs_normal_at_extreme`. For question 3: `between_close_and_target`, each level the price has to pass, nearest first, `share_of_way_pct` 0 at the
+  last close and 100 at the target; and `last_pivots`, the latest highs and lows where price turned.
+
+"Usually" is the middle half of the screener's calls. A number is null when its history is too short, or when the last close is at or through
+the stop.
 
 Times other than `as_of` are New York wall time, `MM-DD HH:MM`, and name a bar by its opening. Hourly bars open at
 09:30, 10:30 … 15:30; the last one is half an hour long. Prices are on each symbol's current split scale. The snapshot
-has no candles, no last price and no account: take those from your broker.
-
-With `last`, the close of the `as_of` bar at your broker, compute per setup:
-
-- the distance to the stop, in daily ranges: `abs(last - stop_price) / atr14`. Once `last` is at or through `stop_price`,
-  the call has failed;
-- how far the price is from its 50-session average, in daily ranges: `(last - average_50_sessions) / atr14`;
-- the daily range in % of the price: `100 * atr14 / last`.
-
-From your broker's bars, look at the last eight hourly candles and the last ten sessions, how far price has come in 5, 20
-and 60 sessions, and where it stands in its range of six months. List what stands between `last` and `target_price`: the
-averages, the pivots, and the last session's high, low and close. A level's share of the way, in %, is
-`100 * (level - last) / (target_price - last)`.
+has no account and no chart images: take your positions and the current price from your broker.
 
 ## A turn
 

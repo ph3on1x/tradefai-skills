@@ -10,6 +10,15 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [8.0.2] - 2026-12-28
+
+The skill itself is unchanged.
+
+### Changed
+
+- `references/operating.md`: the public snapshot (`schema` 6) now holds every field tradef.ai's own traders read, the last
+  close, the last sessions and the last hourly candles included, so nothing has to be computed from a broker's bars.
+
 ## [8.0.1] - 2026-12-28
 
 The skill itself is unchanged.
