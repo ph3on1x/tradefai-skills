@@ -1,12 +1,11 @@
 ---
 name: trading
-description: Trade the swing setups tradef.ai publishes - judge each setup, size it against its stop, place and manage its stop and target, and decide when to close, with the evidence from the screener's past calls. Use for every decision on a tradef.ai setup or on a position opened from one, and when writing your trading journal.
+description: Trade tradef.ai's swing setups with four actions - enter, skip, adjust, close - from judging and sizing a setup to managing its position against a written plan. Use for every decision on a tradef.ai setup or a position opened from one.
 license: CC-BY-ND-4.0 (https://creativecommons.org/licenses/by-nd/4.0/), © 2026 tradef.ai
 ---
 
-After every hourly bar of US stocks, tradef.ai's swing screener publishes setups, and this skill is how tradef.ai's
-model traders trade them; a turn is your set of decisions after a bar. It defines a setup, then how to judge one and
-manage its position.
+After every hourly bar of US stocks, tradef.ai's swing screener publishes setups. A turn is your set of decisions after
+one bar: one action for every ticker you are shown.
 
 ## Setups
 
@@ -56,88 +55,129 @@ that shape the chart. Each bar is marked once, at its highest level; within a le
 pivot is confirmed only once price has moved far enough away: an L1 about 4 bars later, an L2 about 7, an L3 about
 20. The latest swing is often not marked yet, so read the most recent price turn from the candles.
 
-## Decisions and notes
+## The four actions
 
-The rules below use the decisions of tradef.ai's traders: `enter` opens a position of `qty` whole shares from one of
-a ticker's `active` setups, in its direction, with a stop and a `target` or none; `adjust` replaces an open position's
-stop and target; `close` exits the whole position; `hold` keeps the position and its exits as they are; `watch` keeps
-an `active` setup in view for the next turn; `skip` passes. A position's setup is the one it was opened from, named by
-its `setup_id`, and its live stop is the stop order working at the broker, or none. Your notes are what you carry
-from one turn to the next: a note per ticker, the `rationale` of your latest decision on it, and a `journal` for the
-whole account.
+- `enter`: open a position of `qty` whole shares from one `active` setup, in its direction, with a `stop` and a
+  `target` or null.
+- `skip`: send no order. Without a position: no trade. With one: it stays, with its stop and target. An entry still
+  working is cancelled.
+- `adjust`: replace the position's stop and target. Give both: repeat the one you keep; a null `target` removes the
+  take-profit.
+- `close`: exit the whole position at the market.
 
-## Judging setups
+No action waits, adds to a position or sells part of one. Your order reaches the market after the bar has closed (on
+tradef.ai about half an hour), at the price of that moment.
 
-Judge a setup as a whole: how far and how long the swing may still run, what it has already done, the reward left
-against the risk, the ticker's chart and the market. No single field is a reason to enter or to skip.
+The ticker's state decides which actions are open:
 
-Reward to risk is a range, never one number: decide on `reward_to_risk_range_now`. Its low end is what a take-profit
-at `target_price`, the first milestone, pays; its high end is what the box's far edge pays, which price rarely
-reached. What a winning trade pays depends on where in the range you take the profit, and `if_extreme_holds` gives the
-chances of the prices between. So a small low end alone is no reason to skip, and a large high end alone is no reason
-to enter. When reward to risk is part of your reason, give both ends in the rationale and say where in the range you
-expect to exit.
+- No position: `enter` or `skip`.
+- A position with a live stop: `skip`, `adjust` or `close`. A new setup on the ticker cannot be entered.
+- A position without a live stop: `adjust` or `close`.
+- An entry still working, also when a part has filled: only `skip`. Look at the position again next turn.
 
-Figures on past calls come from the screener's earlier detector unless they name its live calls. Judge the room left
-to the box, in price and in time, not only to `target_price`. On the earlier calls, price reached the box's near edge
-far more often than its middle and its far edge rarely, so neither edge is a default take-profit: once price is inside
-the box, the turn can come at any bar, and your trade needs its closest management there. Waiting for price to come
-back toward `stop_price` until the reward to the target matched the risk did not pay: about half the calls gave that
-entry, more often than not after the swing had ended, and those entries lost.
+On the bar that closes the session no `enter` or `close` is carried out. A `close` not carried out still stands: ask
+again next turn.
 
-Live calls made from 21 October to 17 December 2026 and ended by then: 897, half long, while the S&P 500 fell about
-6.5 %. Taken at the call bar's close and held to the stop, the target or the box's end without costs, 55 % reached the
-target before the stop, for a mean of +0.01 R (R is the risk to the stop); random entries in the same weeks with the
-same percentage distances gave 51 % and -0.07 R. On those calls:
+## No position: `enter` or `skip`
 
-- A near target was reached more often but paid less: no range of reward to risk had a mean result apart from the
-  others.
-- The higher the second read, the smaller the reward left, and neither told the calls that made money from those that
-  lost it.
-- Of eighteen measures of a call, most of them fields above, one was linked to its result: as many as chance gives.
-- Where the extreme held and the swing had ended, the price chances were right within 2 points on average; the length
-  chances ran 4 to 15 points high.
+A skipped setup is not shown again, so `skip` means no, not later.
 
-Calls on one day share its market: the 897 weigh about as much as 115 independent ones, all from one falling market.
+All past setups together ended about even: the usual setup is not worth a trade, a clearly better one is. No single
+fact tested so far (the push's size or speed, volume, trend, sector, levels in the way) has told good from bad for
+long. So no one number decides, for or against: weigh the whole picture.
 
-## Stop and target
+Use these questions for `assessment`, with the numbers:
 
-The stop belongs to the setup. For `enter`, copy the `stop_price` of the setup your `setup_id` names, exactly: no
-rounding, no buffer, no other level. A position's stop stays at its setup's `stop_price`, never another setup's of the
-ticker, until price has reached the setup's `target_price`: its `status` is `target_hit`, or, after it has `expired`,
-a candle has reached the target (a high at or above it for a long, a low at or below it for a short). Keep a target
-reached after expiry in the ticker's note while the position is open, unless your input records it: you may not see
-that candle again. `stop_price` is where the call fails; a stop nearer the price sits inside the swing's normal
-pullbacks. On past calls, a stop moved to the new swing's first pullback before the target was reached stopped out
-over a third of the trades that would have won. Until the target is reached:
+1. The push. How large and fast was the move the setup expects to reverse, and did the stock make it alone or with the
+   market?
+2. The turn. Since the extreme, is the push over, or only resting?
+3. The way. What stands between `last_close` and the target? Check on which side of `last_close` each level lies.
+4. The larger picture. Do the longer trend and the market help the trade or work against it?
+5. The verdict. From `last_close`, how far are the stop, the first level in the way and your target? Then the strongest
+   reason for, the strongest against, and why one outweighs the other.
 
-- Do not move the stop: not to breakeven, not behind a new pivot, not because a bar, the RSI or the volume looks
-  weak.
-- The distance to it is the risk you size `qty` for. If that risk is too large at any size worth trading, skip. A
-  price that opens past the stop fills beyond it, so a trade held overnight can lose more than that risk.
-- If the setup shows `stop_hit`, or the last close is at or through its `stop_price`, `close` while shares remain; do
-  not restore a crossed stop. Otherwise, if the position's live stop differs from its setup's `stop_price`, or it has
-  none, `adjust` it to that exact level; do not close for the mismatch alone.
-- Do not close on a weaker view either: a close before the target is a stop moved to the price, with the same cost.
-  Close otherwise only when the setup expires and your entry rationale named that expiry as your exit deadline (keep
-  the deadline in the ticker's note).
-- A position whose `setup_id` is null keeps its live stop unchanged, and is closed when it has no live stop or the
-  last close is at or through that stop.
+Give an integer `score`, 0 to 100, where 50 is the usual setup. At 60 or more, `enter`, unless the order
+cannot be carried out; below, `skip`. Where the input is silent on a question, say so instead of guessing. With several
+`active` setups on a ticker, score the best. If you are asked only to enter or to skip, judge the setup with its own
+`stop_price` and `target_price`.
 
-The `target` is yours from the entry: any price on its correct side, or null. The setup's `target_price` is the level
-to watch whichever you choose: there the swing often stalls or turns, or runs on into the box. Only a take-profit
-order at it acts there between your hourly turns, so a target beyond it, or none, risks a spike to it that reverses
-before your next turn: say in the rationale why you expect the move to carry on. On the first turn that shows the
-target reached, judge the reaction there from the candles: take the profit, or keep the position for the box. From
-then on you may keep the stop or tighten it, raising a long's or lowering a short's, never the reverse. The entry
-price alone is no reason to put it there: leave room for the continuation you expect. A stop moved to the target once
-price touched it earned about the same as taking profit there.
+## Stop, size and target of an entry
 
-## Lessons from your trades
+- `stop`: the setup's `stop_price`, exactly.
+- `qty`: your risk is `qty` times the distance from your fill to the stop; reckon it from `last_close`. Choose the
+  share of `equity` you accept to lose there and keep to it; many traders take 0.25 to 1 %. A wide stop means fewer
+  shares, not a skip. Positions in one direction and sector win and lose together: count them as one risk. If the price
+  is so close to the stop that the next half hour could cross it, `skip`.
+- `target`: any price on the profit side, or null. A near one is reached more often and pays less, a far one the
+  reverse. Put it in front of a level that should stop the move, further out when the way is clear. Only a resting
+  target takes profit between your turns; with null, you take it by `close` or by moving the stop.
 
-At the live calls' 55 %, five misses in a row come about once in six stretches of twenty trades, and seven times in
-ten where only three in ten reach their target: a few losses alone are weak evidence
-against a kind of entry.
+## The plan
+
+The ticker's rationale is the only note you get back. Give `plan` on entry and whenever you hold shares, even on a partial fill or `close` in case shares remain. It becomes this line in your next note:
+
+`Plan: stop S, target T. Right if <what price does> by <bar>. Wrong if an hourly bar closes <below or above> W.`
+
+W is the close that shows the trade failing before the stop is hit. It lies clearly short of the stop: about halfway to
+it from the entry, unless the chart offers a better level.
+
+## A position: `skip`, `adjust` or `close`
+
+The trade is yours to manage until the exit, also after its setup's target or box. Each turn, read the new bars against
+the plan and take these lines in order. The first that says `close` ends it; otherwise put every change into one
+`adjust`.
+
+1. The stop. Take the live one; when `stop` is null, the plan's, or without a plan the setup's `stop_price`. If
+   `last_close` or `live_price` is at or through it, or you know none: `close`. If it was null: `adjust` to put it
+   back.
+2. A bar has closed beyond W, or the reason for the trade is gone: `close`. You named W to act on it, not to watch it.
+3. The plan's time has passed without the move: `close`; or, if the case still stands, `adjust` the stop nearer and
+   name a new time.
+4. The move works and has left a new swing low behind it (a long) or swing high (a short), marked or not: you may
+   `adjust` the stop behind it, with room for a normal pullback.
+5. The way ahead has changed: `adjust` the target nearer when a level now blocks the move; further, or to null, when
+   price broke through with force.
+6. Something else the plan did not expect (price at `target_price`, a new setup against your position, `market` turned
+   against you since the entry): name it, then act on it or rewrite the plan.
+7. None of these: `skip`. Give `last_close` against W, then the plan.
+
+Every `adjust` keeps two limits. A long's stop only stays or rises, a short's only stays or falls: you sized the trade
+for that risk. And both exits must still lie on their sides of the price when the order arrives, so leave room. When
+the stop moves, W may follow it, never back, and not once a bar has closed beyond it.
+
+An `adjust` or `close` names the bar or level that caused it and says why acting beats leaving the trade alone.
+`avg_entry` and `unrealized_pl` cause nothing.
+
+## Decision record v1
+
+Write one `rationale` object per ticker. Use short factual clauses. Choose the `assessment` by state, working entry first.
+
+- **Working entry → skip.** Give `fill_state` (filled versus ordered and any protection) and `next_check` (what to
+  verify after cancellation). Do not assume the cancellation or protection succeeded.
+- **Flat without an active setup → skip.** Give only `setup_status` in the assessment and null for `setup_id`.
+- **Flat with an active setup → enter or skip.** Name the best active setup in `setup_id`. Answer questions 1–4 in `push`, `turn`,
+  `path` and `backdrop`. Split question 5 into `case_for` and `case_against`, then give `score`. Use `blocked_by`
+  only for a concrete obstacle to execution, otherwise null. For entry give `sizing` with dollars at risk,
+  share of equity and why this target or none. For a pass use null and explain why the opportunity loses out.
+- **Position → skip, adjust or close.** Give the decisive `trigger` from steps 1–7 respectively (`protection`,
+  `invalidation`, `deadline`, `trail`, `target`, `new_evidence`, `intact`). In `plan_check` compare the latest close
+  to W and progress to the deadline. In `alternative`, explain why keeping the exits beats changing them on skip,
+  why the old exits no longer fit on adjust, or why adjusting cannot rescue the trade on close.
+
+For every action, choose the main `driver` and cite the input field and value or visible bar and level in `evidence`.
+In `verdict` say why that fact tips the balance. Separate observation from expectation. In `missing_context` name
+one unavailable fact that could reverse the decision and how, or null if none. Never invent missing values.
+
+In `plan`, copy the proposed exits for enter or adjust and keep the current plan otherwise. Use null for an unknown
+stop if closing without one. State an observable `right_if`, a dated Eastern `by_bar`, and W as `wrong_level`
+with `wrong_side` below for a long or above for a short. Without shares or an entry decision, use null for the plan.
+
+## Lessons
+
+A few losses are weak evidence against a kind of entry. Where your journal forbids an action this skill leaves open,
+the skill wins.
+
+Outside tradef.ai's own traders, read `references/operating.md` before your first turn.
 
 ## Running your own account
 

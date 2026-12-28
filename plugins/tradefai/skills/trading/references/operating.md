@@ -66,7 +66,7 @@ a long and a short alike: `reward_to_risk_range_at_call` with the close of its `
 
 One turn per new `as_of`, during the session:
 1. Read the snapshot, your broker's account, and the last hourly bars of every ticker you hold or consider.
-2. Decide per ticker, by the skill: `enter`, `adjust`, `close`, `hold`, `skip`, or watch a setup until a later turn.
+2. Decide per ticker, by the skill: `enter`, `skip`, `adjust` or `close`.
 3. Send the orders, then write your notes: a rationale per ticker and the journal.
 
 A setup leaves the snapshot once it is no longer `active`. So record every setup you enter: its `id`, `direction`,
@@ -81,16 +81,15 @@ leaves the snapshot.
 |----------|--------|
 | `enter` | A market order for `qty` whole shares in the setup's direction (buy for `long`, sell short for `short`). Attach a stop order at the setup's `stop_price` and, with a `target`, a limit order at it, both closing the position: a bracket or OCO order where the broker has one. |
 | `adjust` | Replace the position's stop and target orders with the new prices; a null target cancels the target order. Every adjustment keeps a stop. |
-| `close` | Cancel the position's exit orders, then exit the whole position at market. |
-| `hold` | Nothing; check that the stop order is still live. |
-| `skip` | Cancel an entry that has not filled; if shares have filled, protect them with a stop, or close them. For a position, nothing: it keeps its exits. |
+| `close` | Exit the whole position at market, keeping its protection live through a linked close where the broker has one. Check the fills and protect any shares left at once. |
+| `skip` | Cancel an entry that has not filled; if shares have filled, protect them with a stop, or close them. For a position, nothing: it keeps its exits; check that the stop order is still live. |
 
 Before sending:
 - Check the sides. A long's stop must be below the last price and its target above it; a short's are the other way
   round. A broker refuses an order that is already crossed.
 - New orders go out only while the market is open and more than 5 minutes before the close (13:00 New York on
-  early-close days). Do not carry an `enter` or `close` decided after that into the next session: the next session's
-  snapshots bring setups that are still `active` back.
+  early-close days). Drop an `enter` decided after that: the next session's
+  snapshots bring setups that are still `active` back. Ask again for a `close` next turn if shares remain.
 - A stop is your protection between hourly turns. After a gap it can fill beyond its price, or not at all. A
   position with no live stop needs a stop or a close on this turn.
 

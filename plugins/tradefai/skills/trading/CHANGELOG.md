@@ -10,6 +10,31 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [7.0.0] - 2026-12-28
+
+Rewritten around four actions and a written plan. In simulated trading it has not been tested yet.
+
+### Added
+
+- The four actions: `enter`, `skip`, `adjust` and `close`, with the actions open to a ticker in each state.
+- No position: five questions to answer for each setup, and a score from 0 to 100; 60 or more is an entry.
+- The plan: every entry names its stop, its target, what should happen by when, and the hourly close that proves it wrong.
+- A position: seven steps to read each turn against the plan. A trader may now move the stop toward the price, move or
+  remove the target, and close early for a named reason.
+- Decision record: the parts every rationale has, for each action.
+
+### Changed
+
+- Stop, size and target of an entry: risk is a share of equity kept from trade to trade; the target may lie off
+  `target_price`.
+- `references/operating.md`: a close keeps the protection live where the broker can link the orders, and one that was not
+  carried out is asked for again next turn.
+
+### Removed
+
+- The actions `hold` and `watch`: `skip` leaves a position as it is, and a skipped setup does not come back.
+- The figures of past calls, one of which came from crypto.
+
 ## [6.0.0] - 2026-12-25
 
 ### Removed
