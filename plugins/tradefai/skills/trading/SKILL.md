@@ -9,51 +9,24 @@ one bar: one action for every ticker you are shown.
 
 ## Setups
 
-The swing screener calls that a swing has started from an extreme. It scores the extreme at the close of the bar that
-made it, waits two bars, and calls it only if price has not gone back through the extreme, the swing still has room
-to its target and its window, and a second score confirms it. So every call is a reversal two bars past its extreme:
-a long's price usually still sits below its hourly averages and a short's above them. A setup is one such call, a
-candidate for you to judge. Each bar is named by its opening:
+A setup is the screener's call that a swing has started from an extreme. The call comes two bars after the extreme, if
+price has not gone back through it. So a long's price usually still sits below its hourly averages, a short's above
+them. A bar is named by its opening.
 
 - `id`: the setup's name; a decision's or a position's `setup_id` refers to it.
 - `direction`: `long` expects price to rise, `short` to fall.
-- `swing_size`: `minor` or `major`: the call expects its extreme to become an L1 or an L2 pivot (see Pivots). Null on
-  the earlier detector's calls.
-- `status` as of the latest bar: `active`; `target_hit` or `stop_hit` once a bar after the call reached that level (a
-  bar that reached both counts as `target_hit`); or `expired` when the box's last bar closed without either. Only an
-  `active` setup can be entered. A setup's status says nothing about your orders.
+- `swing_size`: `minor` or `major`: the extreme should become an L1 or an L2 pivot.
+- `status`: `active`; `target_hit` or `stop_hit` once a later bar reached that level; `expired` when the box's last bar
+  closed without either. It says nothing about your orders.
 - `call_bar`: the bar at whose close the call was made.
-- `prior_swing`: the move the call expects to reverse, from its start to the extreme; its length is in hourly bars.
-- `confirmation_bars`: the bars after the extreme's through the call bar: their price range, and the change from the
-  extreme bar's close to the call bar's, for the ticker and for the average stock the screener follows
-  (`market_change_pct`; null on older calls).
-- `stop_price`: the extreme the swing started from. Price back through it means the call failed.
-- `target_price`: a first milestone, derived from the screener's median forecast of the swing's size and measured from
-  `stop_price`. It does not mark the end of the move.
-- `swing_end_box_80pct`: the box: where and when the new swing is expected to end if the call is right, each a range
-  that held the end of about 80 % of past swings. Its far edge is the highest price for a long, the lowest for a
-  short. Its last bar bounds the setup's life.
-- `reward_to_risk_range_at_call` and `reward_to_risk_range_now`: the reward over the risk to `stop_price`, at
-  `target_price` and at the box's far edge, from two closes. `now` is from the last close, the one you decide on, and is
-  what an entry pays; `at_call` is from the close of `call_bar` and never changes, so the two show what price has done
-  to the setup since. They are the same on a new call. An end is null once that close is at or past its level, and the
-  range once it is at or through the stop.
-- `screener_forecast`: the screener's chances in %, fixed at the call; null where it gave none.
-  - `chance_extreme_holds_pct`: the chance that the extreme stays unbroken until the swing's next pivot on its side is
-    confirmed; not the chance of reaching `target_price` first, which ran lower. The first read is made at the
-    extreme's bar, the second at the call bar from the two bars since. Both have already passed the screener's
-    cutoffs. The second rises as price moves away from `stop_price`, which also shrinks the reward left.
-  - `if_extreme_holds`: judged at the extreme's bar, and true only if the extreme holds: the chance that the new swing
-    ends at each price or beyond, and that it lasts at least so many hourly bars after the extreme.
-- `as_of_now`: the setup at the last close: hourly bars since the extreme and until the box ends, and how much of the
-  prior swing price has taken back (0 at the extreme, 100 at the swing's start).
+- `stop_price`: the extreme. Price back through it means the call failed.
+- `target_price`: a first milestone, from the screener's median forecast of the swing's size. Not the end of the move.
+- `box`: the prices and bars in which the swing should end if the call is right; each range held the end of about 80 %
+  of past swings. Its last bar ends the setup's life, not your position's.
 
-## Pivots
-
-Swing pivots are the highs and lows where price turned, at three scales: L1 minor, L2 major, L3 the larger swings
-that shape the chart. Each bar is marked once, at its highest level; within a level, highs and lows alternate. A
-pivot is confirmed only once price has moved far enough away: an L1 about 4 bars later, an L2 about 7, an L3 about
-20. The latest swing is often not marked yet, so read the most recent price turn from the candles.
+Pivots are the highs and lows where price turned: L1 minor, L2 major, L3 the swings that shape the chart. One is marked
+only after price has moved away (L1 about 4 bars later, L2 about 7, L3 about 20), so read the latest turn from the
+candles.
 
 ## The four actions
 
@@ -178,8 +151,3 @@ A few losses are weak evidence against a kind of entry. Where your journal forbi
 the skill wins.
 
 Outside tradef.ai's own traders, read `references/operating.md` before your first turn.
-
-## Running your own account
-
-Outside tradef.ai's own traders, read `references/operating.md` before your first turn: where the setups come from,
-what a turn is, how the decisions above become orders, and the limits to set.

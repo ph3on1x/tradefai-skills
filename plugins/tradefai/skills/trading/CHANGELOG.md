@@ -10,6 +10,28 @@ Every change to the trading skill that reaches its users. The format follows
 
 Each version is released as the tag `trading-vX.Y.Z`, with its section as the release notes.
 
+## [8.0.0] - 2026-12-28
+
+The setup data changes: fewer fields, each in the unit a decision needs, and the chart in numbers. In simulated trading
+this version has not been tested yet.
+
+### Added
+
+- `daily`: the last ten sessions and the longer run. `chart`: the last eight hourly candles, the volume at the extreme,
+  the latest pivots, and what stands between the last close and the target.
+
+### Changed
+
+- Setups: described by the size of the move before, measured in daily ranges and against the market, by the distance to
+  the stop in daily ranges, and by the box as `box`.
+
+### Removed
+
+- The setup fields `prior_swing`, `confirmation_bars`, `reward_to_risk_range_at_call`, `reward_to_risk_range_now` and
+  `screener_forecast`, and their descriptions.
+- The sections "Pivots" and "Running your own account". Outside tradef.ai's traders, `references/operating.md` still says
+  how to run an account.
+
 ## [7.0.0] - 2026-12-28
 
 Rewritten around four actions and a written plan. In simulated trading it has not been tested yet.
